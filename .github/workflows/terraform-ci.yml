@@ -1,0 +1,38 @@
+name: "Terraform CI"
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+jobs:
+  terraform:
+    name: "Validate & Lint"
+    runs-on: ubuntu-latest
+
+    steps:
+    # 1. Check out the repository code onto the runner
+    - name: Checkout Code
+      uses: actions/checkout@v4
+
+    # 2. Install the specific version of Terraform CLI on the runner
+    - name: Setup Terraform
+      uses: hashicorp/setup-terraform@v3
+      with:
+        terraform_version: "1.5.0"
+
+    # 3. Check if all Terraform files follow standard canonical formatting rules
+    - name: Terraform Format Check
+      run: terraform fmt -check
+
+    # 4. Initialize Terraform to download the Azure modules and plugins
+    - name: Terraform Init
+      run: terraform init -backend=false
+
+    # 5. Statistically validate the code files for internal consistency and arguments
+    - name: Terraform Validate
+      run: terraform validate
